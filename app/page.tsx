@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import Icons from "@/components/Icons";
+import Modal from "@/components/Modal";
 
 const icons = [
   { name: "Rock", src: "/rock.png" },
@@ -10,6 +11,8 @@ const icons = [
   { name: "Scissors", src: "/scissors.png" },
   { name: "Fire", src: "/fire.png" },
   { name: "Water", src: "/water.png" },
+  { name: "Sponge", src: "/sponge.png" },
+  { name: "Air", src: "/air.png" },
 ];
 
 const pickComputerBet = (moves: { name: string; src: string }[]) => {
@@ -40,6 +43,11 @@ export default function Home() {
     numberOfMoves: 3,
     moves: icons.slice(0, 3),
   });
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    resetGame();
+  };
 
   const handlePickPlayerBet = (signature: {
     name: string;
@@ -78,7 +86,7 @@ export default function Home() {
       } else {
         setGameResult("You lose");
       }
-    }, 500);
+    }, 750);
   };
 
   const handlePickComputerBet = (signature: {
@@ -90,9 +98,24 @@ export default function Home() {
     setGameState("the end");
   };
 
+  const resetGame = () => {
+    setPlayerBet(null);
+    setComputerBet(null);
+    setGameState("start");
+  };
+
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex flex-1 w-full max-w-3xl flex-col justify-between py-12 px-16 bg-white dark:bg-black sm:items-start">
+        {isModalOpen && (
+          <Modal
+            playerPick={playerBet!.img}
+            computerPick={computerBet?.img}
+            gameState={gameState}
+            gameResult={gameResult}
+            closeModal={handleCloseModal}
+          />
+        )}
         <div className="main-display">
           <h1 className="title">ROCK – PAPER – SCISSORS</h1>
           <p className="my-4">
