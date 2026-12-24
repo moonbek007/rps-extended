@@ -22,6 +22,7 @@ const pickComputerBet = (moves: { name: string; src: string }[]) => {
 
 export default function Home() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [modalType, setModalType] = useState<"game" | "settings" | null>(null);
 
   const [gameState, setGameState] = useState<"start" | "waiting" | "the end">(
     "start",
@@ -46,6 +47,7 @@ export default function Home() {
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
+    setModalType(null);
     resetGame();
   };
 
@@ -56,6 +58,7 @@ export default function Home() {
   }) => {
     setPlayerBet(signature);
     setGameState("waiting");
+    setModalType("game");
     setIsModalOpen(true);
     setTimeout(() => {
       const cmpPick = pickComputerBet(settings.moves);
@@ -104,20 +107,59 @@ export default function Home() {
     setGameState("start");
   };
 
+  const handleChangeSettings = (
+    action: string,
+    payload?: { newIcons: { name: string; src: string }[] },
+  ) => {
+    if (action === "increment move count") {
+      setSettings({
+        numberOfMoves: settings.numberOfMoves + 2,
+        moves: icons.slice(0, settings.moves.length + 2),
+      });
+      return;
+    }
+    if (action === "decrement move count") {
+      setSettings({
+        numberOfMoves: settings.numberOfMoves - 2,
+        moves: icons.slice(0, settings.moves.length - 2),
+      });
+      return;
+    }
+    if (action === "change move order") {
+      setSettings((prev) => {
+        return { ...prev, moves: payload!.newIcons };
+      });
+    }
+  };
+
+  const handleOpenSettings = () => {
+    setModalType("settings");
+    setIsModalOpen(true);
+  };
+
   return (
     <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
       <main className="flex flex-1 w-full max-w-3xl flex-col justify-between py-12 px-16 bg-white dark:bg-black sm:items-start">
-        {isModalOpen && (
+        {isModalOpen && modalType && (
           <Modal
-            playerPick={playerBet!.img}
+            modalType={modalType}
+            playerPick={playerBet?.img}
             computerPick={computerBet?.img}
             gameState={gameState}
             gameResult={gameResult}
             closeModal={handleCloseModal}
+            settings={settings}
+            changeSettings={handleChangeSettings}
           />
         )}
-        <div className="main-display">
+        <div className="relative main-display">
           <h1 className="title">ROCK – PAPER – SCISSORS</h1>
+          <button
+            className="absolute -top-1.5 right-1 px-1.5 py-1 cursor-pointer bg-gray-100 rounded-md"
+            onClick={handleOpenSettings}
+          >
+            Settings
+          </button>
           <p className="my-4">
             Rock Paper Scissors is a zero sum game that is usually played by two
             people using their hands and no tools. The idea is to make shapes

@@ -6,7 +6,7 @@ function GameModal({
   gameResult,
   closeModal,
 }: {
-  playerPick: string;
+  playerPick?: string;
   computerPick?: string;
   gameResult: string;
   closeModal: () => void;
@@ -23,13 +23,15 @@ function GameModal({
       </div>
       <div className="flex">
         <div className="flex flex-col flex-1 justify-center items-center gap-4">
-          <Image
-            src={playerPick}
-            className="your-choice-icon"
-            alt="Your Choice icon"
-            width={200}
-            height={160}
-          />
+          {playerPick && (
+            <Image
+              src={playerPick}
+              className="your-choice-icon"
+              alt="Your Choice icon"
+              width={200}
+              height={160}
+            />
+          )}
           <p className="text-2xl">Your bet</p>
         </div>
         <div className="flex flex-col flex-1 justify-center items-center gap-4">
