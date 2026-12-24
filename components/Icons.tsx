@@ -1,6 +1,20 @@
 import Image from "next/image";
 
-function Icons({ icons, pick }) {
+function Icons({
+  icons,
+  pick,
+}: {
+  icons: { name: string; src: string }[];
+  pick: ({
+    name,
+    img,
+    position,
+  }: {
+    name: string;
+    img: string;
+    position: number;
+  }) => void;
+}) {
   return (
     <div className="flex flex-row gap-8 flex-wrap">
       {icons.map((icon, index) => {
